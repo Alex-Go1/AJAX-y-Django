@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Estados y Municipios</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f6fa;
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #2f3640;
+        }
+
+        .contenedor {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 320px;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        footer {
+            margin-top: 40px;
+            font-size: 0.9em;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <h1>Estados y Municipios</h1>
+
+    <div class="contenedor">
+        <label for="estado">Selecciona un Estado:</label>
+        <select id="estado">
+            <option value="">-- Selecciona --</option>
+            {% for estado in estados %}
+                <option value="{{ estado.id }}">{{ estado.nombre }}</option>
+            {% endfor %}
+        </select>
+
+        <label for="municipio">Municipios:</label>
+        <select id="municipio">
+            <option value="">-- Selecciona un estado primero --</option>
+        </select>
+    </div>
+
+    <footer>
+        AJAX con Django - Alex padilla· {{ estados|length }} estados registrados
+    </footer>
+
+    <script>
+        document.getElementById("estado").addEventListener("change", function() {
+            const estadoId = this.value;
+            const municipioSelect = document.getElementById("municipio");
+            municipioSelect.innerHTML = "<option>Cargando...</option>";
+
+            if (!estadoId) {
+                municipioSelect.innerHTML = "<option>-- Selecciona un estado primero --</option>";
+                return;
+            }
+
+            fetch(`/municipios/?estado_id=${estadoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    municipioSelect.innerHTML = "";
+                    data.forEach(m => {
+                        const option = document.createElement("option");
+                        option.value = m.id;
+                        option.textContent = m.nombre;
+                        municipioSelect.appendChild(option);
+                    });
+                });
+        });
+    </script>
+</body>
+</html>
